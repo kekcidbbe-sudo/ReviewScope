@@ -155,6 +155,13 @@ def render_sidebar():
 
         df = None
 
+        # 通用配置读取：优先 Streamlit Secrets，其次 os.getenv
+        def _cfg(key, default=""):
+            try:
+                return st.secrets.get(key, None) or os.getenv(key, default)
+            except Exception:
+                return os.getenv(key, default)
+
         if data_source == "📱 应用商店评论":
             st.info("通过官方 API 获取应用评论，无需登录")
             store = st.selectbox("选择应用商店", ["App Store (苹果)", "Google Play (安卓)"])
@@ -212,7 +219,7 @@ def render_sidebar():
 
         elif data_source == "💬 社交平台评论":
             # 从设置里读取配置
-            rapid_key = os.getenv("RAPIDAPI_KEY", "")
+            rapid_key = _cfg("RAPIDAPI_KEY", "")
             if "user_social_config" in st.session_state:
                 cfg = st.session_state["user_social_config"]
                 rapid_key = cfg.get("rapid_key", rapid_key) or rapid_key
@@ -221,8 +228,8 @@ def render_sidebar():
 
             # 根据平台读取对应的 Host/Endpoint
             if platform == "抖音":
-                api_host = os.getenv("SOCIAL_DOUYIN_HOST", "douyin-api.p.rapidapi.com")
-                api_endpoint = os.getenv("SOCIAL_DOUYIN_ENDPOINT", "/api/post/comments")
+                api_host = _cfg("SOCIAL_DOUYIN_HOST", "douyin-api.p.rapidapi.com")
+                api_endpoint = _cfg("SOCIAL_DOUYIN_ENDPOINT", "/api/post/comments")
                 if "user_social_config" in st.session_state:
                     cfg = st.session_state["user_social_config"]
                     api_host = cfg.get("douyin_host", api_host) or api_host
@@ -230,8 +237,8 @@ def render_sidebar():
                 st.info("💡 **抖音获取方式：** 用浏览器打开视频，复制网页版地址栏里的数字 ID")
                 placeholder_text = "如 7436613508646702348"
             else:
-                api_host = os.getenv("SOCIAL_XHS_HOST", "")
-                api_endpoint = os.getenv("SOCIAL_XHS_ENDPOINT", "")
+                api_host = _cfg("SOCIAL_XHS_HOST", "")
+                api_endpoint = _cfg("SOCIAL_XHS_ENDPOINT", "")
                 if "user_social_config" in st.session_state:
                     cfg = st.session_state["user_social_config"]
                     api_host = cfg.get("xhs_host", api_host) or api_host
@@ -310,10 +317,11 @@ def render_sidebar():
         )
 
         if settings_tab == "🤖 模型设置":
-            saved_api_format = os.getenv("LLM_API_FORMAT", "openai")
-            saved_base_url = os.getenv("LLM_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
-            saved_model = os.getenv("LLM_MODEL", "deepseek-v3.2")
-            saved_api_key = os.getenv("LLM_API_KEY", "") or os.getenv("DEEPSEEK_API_KEY", "")
+            # 从配置读取（优先 Streamlit Secrets，其次 os.getenv）
+            saved_api_format = _cfg("LLM_API_FORMAT", "openai")
+            saved_base_url = _cfg("LLM_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
+            saved_model = _cfg("LLM_MODEL", "deepseek-v3.2")
+            saved_api_key = _cfg("LLM_API_KEY", "") or _cfg("DEEPSEEK_API_KEY", "")
 
             if "user_llm_config" in st.session_state:
                 cfg = st.session_state["user_llm_config"]
@@ -408,11 +416,11 @@ def render_sidebar():
             os.environ["LLM_API_KEY"] = api_key
 
         elif settings_tab == "🔗 社交平台 API":
-            saved_rapid_key = os.getenv("RAPIDAPI_KEY", "")
-            saved_dy_host = os.getenv("SOCIAL_DOUYIN_HOST", "douyin-api.p.rapidapi.com")
-            saved_dy_endpoint = os.getenv("SOCIAL_DOUYIN_ENDPOINT", "/api/post/comments")
-            saved_xhs_host = os.getenv("SOCIAL_XHS_HOST", "")
-            saved_xhs_endpoint = os.getenv("SOCIAL_XHS_ENDPOINT", "")
+            saved_rapid_key = _cfg("RAPIDAPI_KEY", "")
+            saved_dy_host = _cfg("SOCIAL_DOUYIN_HOST", "douyin-api.p.rapidapi.com")
+            saved_dy_endpoint = _cfg("SOCIAL_DOUYIN_ENDPOINT", "/api/post/comments")
+            saved_xhs_host = _cfg("SOCIAL_XHS_HOST", "")
+            saved_xhs_endpoint = _cfg("SOCIAL_XHS_ENDPOINT", "")
 
             if "user_social_config" in st.session_state:
                 cfg = st.session_state["user_social_config"]
