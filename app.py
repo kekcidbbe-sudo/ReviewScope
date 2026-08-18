@@ -417,8 +417,8 @@ def render_sidebar():
 
         elif settings_tab == "🔗 社交平台 API":
             saved_rapid_key = _cfg("RAPIDAPI_KEY", "")
-            saved_dy_host = _cfg("SOCIAL_DOUYIN_HOST", "douyin-api.p.rapidapi.com")
-            saved_dy_endpoint = _cfg("SOCIAL_DOUYIN_ENDPOINT", "/api/post/comments")
+            saved_dy_host = _cfg("SOCIAL_DOUYIN_HOST", "douyin-media-no-watermark1.p.rapidapi.com")
+            saved_dy_endpoint = _cfg("SOCIAL_DOUYIN_ENDPOINT", "/v1/social/douyin/web/comment/list")
             saved_xhs_host = _cfg("SOCIAL_XHS_HOST", "")
             saved_xhs_endpoint = _cfg("SOCIAL_XHS_ENDPOINT", "")
 

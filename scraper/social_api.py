@@ -130,18 +130,17 @@ def scrape_social_comments(
     base_url = f"{api_host}{api_endpoint}"
     if "{id}" in base_url:
         base_url = base_url.replace("{id}", content_id)
-    else:
-        # 根据平台使用不同的参数名
-        param_name = "noteId" if platform == "小红书" else "video_id"
-        separator = "&" if "?" in base_url else "?"
-        base_url += f"{separator}{param_name}={content_id}"
 
     headers = {
         "X-RapidAPI-Key": api_key,
         "X-RapidAPI-Host": api_host.replace("https://", "").replace("http://", ""),
         "User-Agent": "ReviewScope/1.0",
         "Accept": "application/json",
+        "Content-Type": "application/json",
     }
+
+    # 检测是否使用 POST 请求（某些 API 需要 POST + JSON body）
+    use_post = "comment/list" in api_endpoint or "comment" in api_endpoint
 
     # 分页获取评论
     all_comments = []
@@ -153,18 +152,28 @@ def scrape_social_comments(
         if len(all_comments) >= count:
             break
 
-        # 构造分页 URL：先检查原始 URL 是否已有参数
-        separator = "&" if "?" in base_url else "?"
-        page_url = base_url
-        # 只有当 base_url 里没有 count 参数时才追加
-        if "count=" not in page_url and "pageSize=" not in page_url:
-            page_url += f"{separator}count={page_size}"
-        # 追加游标
-        if page > 0:
-            page_url += f"&cursor={cursor}"
-
         try:
-            raw = _safe_request(page_url, headers=headers)
+            if use_post:
+                # POST 请求：参数放在 JSON body 里
+                body = json.dumps({"id": content_id, "count": min(count, 20), "cursor": cursor})
+                req = urllib.request.Request(
+                    base_url,
+                    data=body.encode("utf-8"),
+                    headers=headers,
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    raw = resp.read()
+            else:
+                # GET 请求：参数放在 URL 里
+                separator = "&" if "?" in base_url else "?"
+                page_url = base_url
+                if "count=" not in page_url and "pageSize=" not in page_url:
+                    page_url += f"{separator}count={page_size}"
+                if page > 0:
+                    page_url += f"&cursor={cursor}"
+                raw = _safe_request(page_url, headers=headers)
+
             data = json.loads(raw.decode("utf-8"))
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="replace")[:300]
