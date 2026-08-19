@@ -419,8 +419,8 @@ def render_sidebar():
             saved_rapid_key = _cfg("RAPIDAPI_KEY", "")
             saved_dy_host = _cfg("SOCIAL_DOUYIN_HOST", "douyin-media-no-watermark1.p.rapidapi.com")
             saved_dy_endpoint = _cfg("SOCIAL_DOUYIN_ENDPOINT", "/v1/social/douyin/web/comment/list")
-            saved_xhs_host = _cfg("SOCIAL_XHS_HOST", "xiaohongshu-all-api.p.rapidapi.com")
-            saved_xhs_endpoint = _cfg("SOCIAL_XHS_ENDPOINT", "/api/xiaohongshu/get-note-comment/v2")
+            saved_xhs_host = _cfg("SOCIAL_XHS_HOST", "rednote2.p.rapidapi.com")
+            saved_xhs_endpoint = _cfg("SOCIAL_XHS_ENDPOINT", "/v1/note/comments")
 
             if "user_social_config" in st.session_state:
                 cfg = st.session_state["user_social_config"]

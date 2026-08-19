@@ -130,6 +130,11 @@ def scrape_social_comments(
     base_url = f"{api_host}{api_endpoint}"
     if "{id}" in base_url:
         base_url = base_url.replace("{id}", content_id)
+    else:
+        # 根据平台追加参数
+        param_name = "note_id" if platform == "小红书" else "video_id"
+        separator = "&" if "?" in base_url else "?"
+        base_url += f"{separator}{param_name}={content_id}"
 
     headers = {
         "X-RapidAPI-Key": api_key,
