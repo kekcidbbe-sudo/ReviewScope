@@ -489,6 +489,10 @@ def run_analysis(df: pd.DataFrame) -> pd.DataFrame:
         st.error("❌ 请先在侧边栏配置 API Key")
         return df
 
+    if df is None or df.empty:
+        st.error("❌ 没有评论数据，请先抓取或上传评论")
+        return df
+
     sentiment_analyzer = SentimentAnalyzer()
     classifier = IssueClassifier()
 
@@ -498,8 +502,9 @@ def run_analysis(df: pd.DataFrame) -> pd.DataFrame:
     # 准备评论数据
     comments = []
     for _, row in df.iterrows():
+        cid = row.get("comment_id", _) if hasattr(row, "get") else _
         comment = {
-            "comment_id": row.get("comment_id", _),
+            "comment_id": cid,
             "content": str(row.get("content", "")),
         }
         comments.append(comment)
