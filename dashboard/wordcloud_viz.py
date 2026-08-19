@@ -38,28 +38,44 @@ STOP_WORDS = set([
 
 
 def _get_font_path() -> str:
-    """获取中文字体路径"""
-    # macOS 常见中文字体路径
-    mac_fonts = [
+    """获取中文字体路径（自动下载）"""
+    import urllib.request
+
+    # macOS 字体
+    for font in [
         "/System/Library/Fonts/STHeiti Medium.ttc",
         "/System/Library/Fonts/PingFang.ttc",
         "/System/Library/Fonts/Hiragino Sans GB.ttc",
-        "/Library/Fonts/Arial Unicode.ttf",
-    ]
-    for font in mac_fonts:
+    ]:
         if os.path.exists(font):
             return font
 
     # Linux 字体
-    linux_fonts = [
+    for font in [
         "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    ]
-    for font in linux_fonts:
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    ]:
         if os.path.exists(font):
             return font
 
-    return ""  # 让 wordcloud 使用默认字体
+    # 自动下载中文字体（Streamlit Cloud 环境）
+    font_url = "https://github.com/googlefonts/noto-cjk/raw/main/Sans/Variable/OTC/NotoSansCJK-VF.otf.ttc"
+    font_dir = os.path.expanduser("~/.fonts")
+    font_path = os.path.join(font_dir, "NotoSansCJK.ttc")
+    if not os.path.exists(font_path):
+        try:
+            os.makedirs(font_dir, exist_ok=True)
+            urllib.request.urlretrieve(font_url, font_path)
+        except Exception:
+            # 备用字体：思源黑体
+            try:
+                backup_url = "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/release/Variable/OTC/SubsetOTF/CN/SourceHanSansCN-VF.otf"
+                urllib.request.urlretrieve(backup_url, font_path)
+            except Exception:
+                pass
+
+    return font_path if os.path.exists(font_path) else ""
 
 
 def _tokenize(texts: list[str]) -> list[str]:
